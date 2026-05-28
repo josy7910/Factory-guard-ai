@@ -32,7 +32,6 @@ env/
 
 # Data files (except sample data)
 data/raw/*.csv
-data/processed/*.csv
 data/external/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep

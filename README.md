@@ -1,123 +1,166 @@
-# 🏭 FactoryGuard-AI  
+# 🏭 FactoryGuard-AI
 ### CNC Machine Predictive Maintenance Engine
 
 ---
 
 ## 📌 Project Overview
 
-FactoryGuard-AI is an industrial predictive maintenance system designed to anticipate CNC machine failures using time-series sensor analytics and machine learning.
+FactoryGuard-AI is an industrial predictive maintenance system designed to anticipate CNC machine failures using real sensor analytics and machine learning.
 
-The system analyzes multi-sensor telemetry (temperature, vibration, pressure, wear, etc.) to detect degradation patterns and predict failures **before catastrophic breakdown**, enabling scheduled maintenance and minimizing downtime.
+The system analyzes multi-sensor telemetry (temperature, rotational speed, torque, tool wear) to detect degradation patterns and predict failures **before catastrophic breakdown** — enabling scheduled maintenance and minimizing unplanned downtime.
 
 ---
 
 ## 🎯 Objectives
 
-- Predict machine failure in advance  
-- Preserve degradation signals while reducing noise  
-- Handle extreme class imbalance  
-- Engineer advanced time-series features  
-- Provide explainable AI insights (SHAP)  
-- Simulate real-world industrial deployment  
+- Predict machine failure in advance using real industrial sensor data
+- Handle extreme class imbalance (96.6% healthy vs 3.4% failure)
+- Engineer meaningful features from raw sensor readings
+- Provide explainable AI insights using SHAP
+- Deploy a live monitoring dashboard for real-time decisions
 
 ---
 
 ## 🏗️ Dataset
 
-This project uses a **synthetic CNC Machine dataset** generated with realistic industrial behavior:
+This project uses the **AI4I 2020 Predictive Maintenance Dataset** from the [UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset).
 
-- 500 machines simulated  
-- 6 months of operation per machine  
-- 15 sensor channels  
-- Controlled failure patterns  
-- Gradual degradation prior to failure  
-- Rare failure events (~1.6% machines)
+| Property | Value |
+|---|---|
+| Total Records | 10,000 |
+| Features | 5 sensor features |
+| Target | Machine failure (binary) |
+| Failure Rate | 3.4% (339 failures) |
+| Missing Values | 0 |
+| Source | UCI ML Repository |
+
+**Sensor Features:**
+- `air_temperature` — Ambient air temperature (K)
+- `process_temperature` — Machine process temperature (K)
+- `rotational_speed` — Spindle rotational speed (RPM)
+- `torque` — Applied torque (Nm)
+- `tool_wear` — Cumulative tool wear time (min)
 
 ---
 
-## 📊 Data Characteristics
+## 🤖 Model Performance
 
 | Metric | Value |
-|--------|-------|
-| Total Records | 2,148,873 |
-| Machines | 500 |
-| Features | 23 |
-| Missing Values | 0 |
-| Duplicate Rows | 0 |
-| Failure Events | 8 |
+|---|---|
+| Algorithm | Random Forest Classifier |
+| Accuracy | **98.3%** |
+| Precision (Failure) | 89% |
+| Recall (Failure) | 57% |
+| Training Samples | 8,000 |
+| Test Samples | 2,000 |
 
 ---
 
-## 🔍 Week 1 Progress
+## 🔍 Key Insights from SHAP Analysis
 
-### ✅ Dataset Generation  
-✔ Realistic sensor simulation  
-✔ Controlled degradation patterns  
-✔ Rare failure injection  
-
----
-
-### ✅ Exploratory Data Analysis (EDA)
-
-- Sensor distribution analysis  
-- Failure pattern visualization  
-- Correlation heatmaps  
-- Healthy vs failing comparisons  
-- Time-series degradation tracking  
-
-**Key Insight:**  
-Degradation signals visible ~120 hours before failure.
+- **Torque** is the strongest failure predictor (+0.61 SHAP impact)
+- **Rotational Speed** is the second most important feature (+0.29)
+- High torque combined with high rotational speed → highest failure risk
+- Model achieves **95.5% failure probability** on highest-risk samples
 
 ---
 
-### ✅ Data Cleaning & Preprocessing
+## 🔧 Pipeline
 
-Pipeline:
-
-Raw Data →  
-Duplicate Removal →  
-Missing Value Handling →  
-Outlier Capping (IQR) →  
-Noise Reduction (Rolling Window) →  
-Cleaned Dataset
-
-**Results:**
-
-- Noise reduced by ~18.6%  
-- 100% degradation signals preserved  
-- 0% data loss  
+```
+Raw Sensor Data
+      ↓
+Data Preprocessing & Cleaning
+      ↓
+Feature Engineering
+      ↓
+Random Forest Classifier
+      ↓
+SHAP Explainability
+      ↓
+Streamlit Live Dashboard
+```
 
 ---
 
-## 🔧 Cleaning Techniques Used
+## 📊 Results & Visualizations
 
-- Forward Fill (time-series safe)  
-- IQR-based outlier capping  
-- Rolling window smoothing (5-hour window)  
+### Confusion Matrix
+- **1927** correct No-Failure predictions
+- **39** correct Failure predictions
+- Only **5** false alarms out of 2000 test samples
+
+### SHAP Summary Plot
+Shows torque and rotational speed as dominant failure drivers across all test samples.
+
+### SHAP Waterfall Plot
+Local explanation for highest-risk machine sample — failure probability of 95.5%.
+
+---
+
+## 🖥️ Streamlit Dashboard
+
+Live machine-health monitoring dashboard with:
+- Real-time sensor input sliders
+- Instant failure risk prediction
+- Live machine status indicators
+- Thermal, mechanical and electrical monitoring
 
 ---
 
 ## 📁 Project Structure
 
+```
 FactoryGuard-AI/
 │
 ├── data/
-│ ├── raw/
-│ └── processed/
-│
-├── notebooks/
-│ ├── 01_data_exploration.ipynb
-│ └── 02_data_cleaning.ipynb
+│   ├── raw/
+│   └── processed/
+│       └── cleaned_data.csv
 │
 ├── src/
-│ ├── feature_engineering.py
-│ ├── preprocessing.py
-│ └── modeling.py
+│   └── models/
+│       └── train_model.py
 │
 ├── reports/
-│ └── figures/
+│   ├── confusion_matrix.png
+│   ├── shap_summary_plot.png
+│   ├── shap_local_explanation.png
+│   └── random_forest_model.pkl
 │
-├── models/
-│
+├── app.py
 ├── requirements.txt
 └── README.md
+```
+
+---
+
+## 🛠️ Tech Stack
+
+| Category | Tools |
+|---|---|
+| Language | Python |
+| ML Model | Random Forest (Scikit-learn) |
+| Explainability | SHAP |
+| Dashboard | Streamlit |
+| Data Processing | Pandas, NumPy |
+| Visualization | Matplotlib |
+| Version Control | Git/GitHub |
+
+---
+
+## 🏆 Achievements
+
+- 98.3% accuracy on 10,000 real industrial sensor readings
+- Explainable AI with SHAP — identifies torque and rotational speed as top failure drivers
+- Production-ready Streamlit dashboard for live monitoring
+- Handles 96.6% class imbalance effectively
+
+---
+
+## 👩‍💻 Author
+
+**Josy Mol J**  
+B.Tech CSE (Data Science) — Garden City University, Bengaluru  
+📧 joshyjosymol@gmail.com  
+🔗 [LinkedIn](https://linkedin.com/in/josymoljoshy) | [GitHub](https://github.com/josy7910)
